@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  match /users/{uid}/decks/{deckId} {
+   allow read, delete: if request.auth != null && request.auth.uid == uid;
+   allow create, update: if request.auth != null && request.auth.uid == uid
+      && request.resource.data.keys().hasOnly(['id','title','subject','cards'])
+      && request.resource.data.id == deckId
+      && request.resource.data.title is string
+      && request.resource.data.title.size() <= 200
+      && request.resource.data.subject is string
+      && request.resource.data.subject.size() <= 100
+      && request.resource.data.cards is list
+      && request.resource.data.cards.size() <= 2000;
+  }
+ }
+}
